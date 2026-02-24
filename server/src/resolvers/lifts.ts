@@ -5,12 +5,13 @@ import {
 } from "../__generated__/resolvers-types";
 import { Context } from "../context";
 import { toDbEnum, toGraphQLEnum } from "../transformers/enumConverters";
+import { valueExists } from "../utils/valueExists";
 
 export const lifts: ResolverFn<Lift[], {}, Context, QueryLiftsArgs> = async (
-  parent,
+  _parent,
   args,
   context,
-  info
+  _info
 ) => {
   const { pool } = context;
   const {
@@ -32,11 +33,11 @@ export const lifts: ResolverFn<Lift[], {}, Context, QueryLiftsArgs> = async (
   const values: any[] = [];
   let idx = 1;
 
-  if (bodyweightMin !== undefined && bodyweightMin !== null) {
+  if (valueExists(bodyweightMin)) {
     where.push(`bodyweight_kg >= $${idx++}`);
     values.push(bodyweightMin);
   }
-  if (bodyweightMax !== undefined && bodyweightMax !== null) {
+  if (valueExists(bodyweightMax)) {
     where.push(`bodyweight_kg <= $${idx++}`);
     values.push(bodyweightMax);
   }
@@ -60,11 +61,11 @@ export const lifts: ResolverFn<Lift[], {}, Context, QueryLiftsArgs> = async (
     where.push(`equipment = $${idx++}`);
     values.push(toDbEnum(equipment));
   }
-  if (ageMin !== undefined && ageMin !== null) {
+  if (valueExists(ageMin)) {
     where.push(`age >= $${idx++}`);
     values.push(ageMin);
   }
-  if (ageMax !== undefined && ageMax !== null) {
+  if (valueExists(ageMax)) {
     where.push(`age <= $${idx++}`);
     values.push(ageMax);
   }

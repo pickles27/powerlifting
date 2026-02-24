@@ -192,12 +192,12 @@ async function upsertBatch(rows: LiftRow[]): Promise<void> {
 
   // Deduplicate rows by source_hash - keep only the last occurrence
   const uniqueRows = Array.from(
-    new Map(rows.map((row) => [row.source_hash, row])).values()
+    new Map(rows.map((row) => [row.source_hash, row])).values(),
   );
 
   if (uniqueRows.length < rows.length) {
     console.log(
-      `Deduplicated ${rows.length - uniqueRows.length} duplicate rows in batch`
+      `Deduplicated ${rows.length - uniqueRows.length} duplicate rows in batch`,
     );
   }
 
@@ -218,7 +218,7 @@ async function upsertBatch(rows: LiftRow[]): Promise<void> {
       .join(",");
 
     const flatValues = uniqueRows.flatMap((row) =>
-      columns.map((col) => row[col as keyof LiftRow])
+      columns.map((col) => row[col as keyof LiftRow]),
     );
 
     await client.query(
@@ -228,7 +228,7 @@ async function upsertBatch(rows: LiftRow[]): Promise<void> {
       ON CONFLICT (source_hash) 
       DO NOTHING
     `,
-      flatValues
+      flatValues,
     );
 
     await client.query("COMMIT");
@@ -251,7 +251,7 @@ async function downloadZipFile(url: string): Promise<string> {
     https.get(url, (response) => {
       const totalBytes = parseInt(
         response.headers["content-length"] || "0",
-        10
+        10,
       );
       let downloadedBytes = 0;
       let lastPercent = 0;
@@ -261,7 +261,7 @@ async function downloadZipFile(url: string): Promise<string> {
         const percent = Math.floor((downloadedBytes / totalBytes) * 100);
         if (percent % 10 === 0 && percent > lastPercent) {
           console.log(
-            `${percent}% (${(downloadedBytes / 1024 / 1024).toFixed(1)} MB)`
+            `${percent}% (${(downloadedBytes / 1024 / 1024).toFixed(1)} MB)`,
           );
           lastPercent = percent;
         }
@@ -272,7 +272,7 @@ async function downloadZipFile(url: string): Promise<string> {
       fileStream.on("finish", () => {
         fileStream.close();
         console.log(
-          `✓ Downloaded ${(downloadedBytes / 1024 / 1024).toFixed(1)} MB`
+          `✓ Downloaded ${(downloadedBytes / 1024 / 1024).toFixed(1)} MB`,
         );
         resolve();
       });
@@ -317,7 +317,7 @@ async function processZipFromUrl(url: string): Promise<void> {
                 console.log(
                   `Processed ${processedCount.toLocaleString()} rows (${rate}/sec)${
                     errorCount > 0 ? ` | ${errorCount} errors` : ""
-                  }`
+                  }`,
                 );
               }
 
@@ -338,9 +338,9 @@ async function processZipFromUrl(url: string): Promise<void> {
         console.log(
           `✓ Complete: ${processedCount.toLocaleString()} rows in ${totalTime} minutes${
             errorCount > 0 ? ` (${errorCount} errors)` : ""
-          }`
+          }`,
         );
-      }
+      },
     );
   } catch (error: any) {
     console.error(`Import failed:`, error.message);
