@@ -342,6 +342,18 @@ async function processZipFromUrl(url: string): Promise<void> {
         );
       },
     );
+
+    console.log("Refreshing materialized views...");
+    await pool.query(
+      "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_total_by_bodyweight",
+    );
+    await pool.query(
+      "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_yearly_totals",
+    );
+    await pool.query(
+      "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_federation_counts",
+    );
+    console.log("✓ Materialized views refreshed");
   } catch (error: any) {
     console.error(`Import failed:`, error.message);
     const elapsed = (Date.now() - startTime) / 1000 / 60;

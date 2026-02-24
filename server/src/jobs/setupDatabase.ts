@@ -97,6 +97,78 @@ async function setupDatabase() {
     }
 
     console.log("✓ Created indexes");
+
+    // Create materialized views for chart queries
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_total_by_bodyweight AS
+      SELECT
+        sex,
+        equipment,
+        event,
+        ROUND(bodyweight_kg / 2.5) * 2.5 AS bodyweight_bucket,
+        AVG(total_kg) AS avg_total,
+        PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY total_kg) AS median_total,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE total_kg IS NOT NULL
+        AND bodyweight_kg IS NOT NULL
+        AND sex IS NOT NULL
+        AND equipment IS NOT NULL
+        AND event IS NOT NULL
+      GROUP BY sex, equipment, event, ROUND(bodyweight_kg / 2.5) * 2.5
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_total_by_bodyweight_unique
+      ON mv_total_by_bodyweight (sex, equipment, event, bodyweight_bucket)
+    `);
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_yearly_totals AS
+      SELECT
+        EXTRACT(YEAR FROM date)::INT AS year,
+        sex,
+        equipment,
+        event,
+        federation,
+        AVG(total_kg) AS avg_total,
+        MAX(total_kg) AS max_total,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE total_kg IS NOT NULL
+        AND date IS NOT NULL
+        AND sex IS NOT NULL
+        AND equipment IS NOT NULL
+        AND event IS NOT NULL
+        AND federation IS NOT NULL
+      GROUP BY EXTRACT(YEAR FROM date)::INT, sex, equipment, event, federation
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_yearly_totals_unique
+      ON mv_yearly_totals (year, sex, equipment, event, federation)
+    `);
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_federation_counts AS
+      SELECT
+        federation,
+        sex,
+        equipment,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE federation IS NOT NULL
+        AND sex IS NOT NULL
+        AND equipment IS NOT NULL
+      GROUP BY federation, sex, equipment
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_federation_counts_unique
+      ON mv_federation_counts (federation, sex, equipment)
+    `);
+
+    console.log("✓ Created materialized views");
     console.log("✅ Database setup complete!");
   } catch (error) {
     console.error("Error setting up database:", error);

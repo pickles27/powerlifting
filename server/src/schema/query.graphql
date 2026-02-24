@@ -10,7 +10,7 @@ type Query {
     ageMin: Float
     ageMax: Float
     ageClass: String
-    limit: Int = 1000
+    limit: Int = 500
     offset: Int = 0
   ): [Lift!]!
 
@@ -23,4 +23,37 @@ type Query {
     limit: Int = 1000
     offset: Int = 0
   ): [SbdDataPoint!]!
+
+  totalByBodyweight(
+    sex: Sex
+    equipment: Equipment
+    event: Event
+    bodyweightMin: Float
+    bodyweightMax: Float
+    bucketSize: Float = 2.5
+  ): [BodyweightAggregate!]!
+
+  topLifters(
+    sex: Sex
+    equipment: Equipment
+    event: Event
+    weightClassKg: String
+    scoreBy: ScoreMetric = DOTS
+    limit: Int = 100
+  ): [LeaderboardEntry!]!
+
+  totalProgressionByYear(
+    sex: Sex
+    equipment: Equipment
+    event: Event
+    federation: String
+  ): [YearlyAggregate!]!
+
+  liftCountByFederation(
+    sex: Sex
+    equipment: Equipment
+    dateMin: String
+    dateMax: String
+    limit: Int = 30
+  ): [FederationCount!]!
 }

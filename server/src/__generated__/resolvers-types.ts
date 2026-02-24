@@ -38,6 +38,17 @@ export type Athlete = {
   state?: Maybe<Scalars['String']['output']>;
 };
 
+/** Pre-aggregated totals by bodyweight bucket for scatter/histogram charts */
+export type BodyweightAggregate = {
+  __typename?: 'BodyweightAggregate';
+  avgTotal?: Maybe<Scalars['Float']['output']>;
+  bodyweightBucket: Scalars['Float']['output'];
+  count: Scalars['Int']['output'];
+  equipment?: Maybe<Equipment>;
+  medianTotal?: Maybe<Scalars['Float']['output']>;
+  sex?: Maybe<Sex>;
+};
+
 /** The equipment category under which the lifts were performed */
 export enum Equipment {
   MultiPly = 'Multi_ply',
@@ -58,6 +69,27 @@ export enum Event {
   Sbd = 'SBD',
   Sd = 'SD'
 }
+
+/** Federation participation count for bar charts */
+export type FederationCount = {
+  __typename?: 'FederationCount';
+  count: Scalars['Int']['output'];
+  federation: Scalars['String']['output'];
+};
+
+/** Top lifter entry for leaderboard/bar charts */
+export type LeaderboardEntry = {
+  __typename?: 'LeaderboardEntry';
+  bodyweightKg?: Maybe<Scalars['Float']['output']>;
+  date?: Maybe<Scalars['String']['output']>;
+  dots?: Maybe<Scalars['Float']['output']>;
+  equipment?: Maybe<Equipment>;
+  meetName?: Maybe<Scalars['String']['output']>;
+  name: Scalars['String']['output'];
+  sex?: Maybe<Sex>;
+  total: Scalars['Float']['output'];
+  wilks?: Maybe<Scalars['Float']['output']>;
+};
 
 /** A single lift performance record */
 export type Lift = {
@@ -156,8 +188,21 @@ export type Mutation = {
 
 export type Query = {
   __typename?: 'Query';
+  liftCountByFederation: Array<FederationCount>;
   lifts: Array<Lift>;
   sbdByBodyweight: Array<SbdDataPoint>;
+  topLifters: Array<LeaderboardEntry>;
+  totalByBodyweight: Array<BodyweightAggregate>;
+  totalProgressionByYear: Array<YearlyAggregate>;
+};
+
+
+export type QueryLiftCountByFederationArgs = {
+  dateMax?: InputMaybe<Scalars['String']['input']>;
+  dateMin?: InputMaybe<Scalars['String']['input']>;
+  equipment?: InputMaybe<Equipment>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  sex?: InputMaybe<Sex>;
 };
 
 
@@ -187,6 +232,34 @@ export type QuerySbdByBodyweightArgs = {
   sex?: InputMaybe<Sex>;
 };
 
+
+export type QueryTopLiftersArgs = {
+  equipment?: InputMaybe<Equipment>;
+  event?: InputMaybe<Event>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
+  scoreBy?: InputMaybe<ScoreMetric>;
+  sex?: InputMaybe<Sex>;
+  weightClassKg?: InputMaybe<Scalars['String']['input']>;
+};
+
+
+export type QueryTotalByBodyweightArgs = {
+  bodyweightMax?: InputMaybe<Scalars['Float']['input']>;
+  bodyweightMin?: InputMaybe<Scalars['Float']['input']>;
+  bucketSize?: InputMaybe<Scalars['Float']['input']>;
+  equipment?: InputMaybe<Equipment>;
+  event?: InputMaybe<Event>;
+  sex?: InputMaybe<Sex>;
+};
+
+
+export type QueryTotalProgressionByYearArgs = {
+  equipment?: InputMaybe<Equipment>;
+  event?: InputMaybe<Event>;
+  federation?: InputMaybe<Scalars['String']['input']>;
+  sex?: InputMaybe<Sex>;
+};
+
 /** Simplified lift data for SBD */
 export type SbdDataPoint = {
   __typename?: 'SbdDataPoint';
@@ -201,12 +274,31 @@ export type SbdDataPoint = {
   totalKg?: Maybe<Scalars['Float']['output']>;
 };
 
+/** The metric used to rank lifters on the leaderboard */
+export enum ScoreMetric {
+  Dots = 'DOTS',
+  Total = 'TOTAL',
+  Wilks = 'WILKS'
+}
+
 /** The sex category in which the lifter competed */
 export enum Sex {
   F = 'F',
   M = 'M',
   Mx = 'Mx'
 }
+
+/** Yearly aggregate for progression line charts */
+export type YearlyAggregate = {
+  __typename?: 'YearlyAggregate';
+  avgTotal?: Maybe<Scalars['Float']['output']>;
+  count: Scalars['Int']['output'];
+  equipment?: Maybe<Equipment>;
+  federation?: Maybe<Scalars['String']['output']>;
+  maxTotal?: Maybe<Scalars['Float']['output']>;
+  sex?: Maybe<Sex>;
+  year: Scalars['Int']['output'];
+};
 
 export type WithIndex<TObject> = TObject & Record<string, any>;
 export type ResolversObject<TObject> = WithIndex<TObject>;
@@ -283,34 +375,43 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = ResolversObject<{
   Athlete: ResolverTypeWrapper<Athlete>;
+  BodyweightAggregate: ResolverTypeWrapper<BodyweightAggregate>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
   Equipment: Equipment;
   Event: Event;
+  FederationCount: ResolverTypeWrapper<FederationCount>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
   ID: ResolverTypeWrapper<Scalars['ID']['output']>;
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
+  LeaderboardEntry: ResolverTypeWrapper<LeaderboardEntry>;
   Lift: ResolverTypeWrapper<Lift>;
   Meet: ResolverTypeWrapper<Meet>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
   SbdDataPoint: ResolverTypeWrapper<SbdDataPoint>;
+  ScoreMetric: ScoreMetric;
   Sex: Sex;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
+  YearlyAggregate: ResolverTypeWrapper<YearlyAggregate>;
 }>;
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
   Athlete: Athlete;
+  BodyweightAggregate: BodyweightAggregate;
   Boolean: Scalars['Boolean']['output'];
+  FederationCount: FederationCount;
   Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
+  LeaderboardEntry: LeaderboardEntry;
   Lift: Lift;
   Meet: Meet;
   Mutation: Record<PropertyKey, never>;
   Query: Record<PropertyKey, never>;
   SbdDataPoint: SbdDataPoint;
   String: Scalars['String']['output'];
+  YearlyAggregate: YearlyAggregate;
 }>;
 
 export type AthleteResolvers<ContextType = any, ParentType extends ResolversParentTypes['Athlete'] = ResolversParentTypes['Athlete']> = ResolversObject<{
@@ -323,6 +424,32 @@ export type AthleteResolvers<ContextType = any, ParentType extends ResolversPare
   name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   sex?: Resolver<ResolversTypes['Sex'], ParentType, ContextType>;
   state?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+}>;
+
+export type BodyweightAggregateResolvers<ContextType = any, ParentType extends ResolversParentTypes['BodyweightAggregate'] = ResolversParentTypes['BodyweightAggregate']> = ResolversObject<{
+  avgTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  bodyweightBucket?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  equipment?: Resolver<Maybe<ResolversTypes['Equipment']>, ParentType, ContextType>;
+  medianTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
+}>;
+
+export type FederationCountResolvers<ContextType = any, ParentType extends ResolversParentTypes['FederationCount'] = ResolversParentTypes['FederationCount']> = ResolversObject<{
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  federation?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
+export type LeaderboardEntryResolvers<ContextType = any, ParentType extends ResolversParentTypes['LeaderboardEntry'] = ResolversParentTypes['LeaderboardEntry']> = ResolversObject<{
+  bodyweightKg?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  date?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  dots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  equipment?: Resolver<Maybe<ResolversTypes['Equipment']>, ParentType, ContextType>;
+  meetName?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  name?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+  sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  wilks?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
 export type LiftResolvers<ContextType = any, ParentType extends ResolversParentTypes['Lift'] = ResolversParentTypes['Lift']> = ResolversObject<{
@@ -387,8 +514,12 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
 }>;
 
 export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
+  liftCountByFederation?: Resolver<Array<ResolversTypes['FederationCount']>, ParentType, ContextType, RequireFields<QueryLiftCountByFederationArgs, 'limit'>>;
   lifts?: Resolver<Array<ResolversTypes['Lift']>, ParentType, ContextType, RequireFields<QueryLiftsArgs, 'limit' | 'offset'>>;
   sbdByBodyweight?: Resolver<Array<ResolversTypes['SbdDataPoint']>, ParentType, ContextType, RequireFields<QuerySbdByBodyweightArgs, 'limit' | 'offset'>>;
+  topLifters?: Resolver<Array<ResolversTypes['LeaderboardEntry']>, ParentType, ContextType, RequireFields<QueryTopLiftersArgs, 'limit' | 'scoreBy'>>;
+  totalByBodyweight?: Resolver<Array<ResolversTypes['BodyweightAggregate']>, ParentType, ContextType, RequireFields<QueryTotalByBodyweightArgs, 'bucketSize'>>;
+  totalProgressionByYear?: Resolver<Array<ResolversTypes['YearlyAggregate']>, ParentType, ContextType, Partial<QueryTotalProgressionByYearArgs>>;
 }>;
 
 export type SbdDataPointResolvers<ContextType = any, ParentType extends ResolversParentTypes['SbdDataPoint'] = ResolversParentTypes['SbdDataPoint']> = ResolversObject<{
@@ -403,12 +534,26 @@ export type SbdDataPointResolvers<ContextType = any, ParentType extends Resolver
   totalKg?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type YearlyAggregateResolvers<ContextType = any, ParentType extends ResolversParentTypes['YearlyAggregate'] = ResolversParentTypes['YearlyAggregate']> = ResolversObject<{
+  avgTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  equipment?: Resolver<Maybe<ResolversTypes['Equipment']>, ParentType, ContextType>;
+  federation?: Resolver<Maybe<ResolversTypes['String']>, ParentType, ContextType>;
+  maxTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type Resolvers<ContextType = any> = ResolversObject<{
   Athlete?: AthleteResolvers<ContextType>;
+  BodyweightAggregate?: BodyweightAggregateResolvers<ContextType>;
+  FederationCount?: FederationCountResolvers<ContextType>;
+  LeaderboardEntry?: LeaderboardEntryResolvers<ContextType>;
   Lift?: LiftResolvers<ContextType>;
   Meet?: MeetResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   SbdDataPoint?: SbdDataPointResolvers<ContextType>;
+  YearlyAggregate?: YearlyAggregateResolvers<ContextType>;
 }>;
 

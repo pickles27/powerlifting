@@ -31,3 +31,12 @@ enum Event {
   B
   D
 }
+
+"""
+The metric used to rank lifters on the leaderboard
+"""
+enum ScoreMetric {
+  DOTS
+  WILKS
+  TOTAL
+}

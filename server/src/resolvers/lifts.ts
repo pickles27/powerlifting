@@ -25,9 +25,11 @@ export const lifts: ResolverFn<Lift[], {}, Context, QueryLiftsArgs> = async (
     ageMin,
     ageMax,
     ageClass,
-    limit = 1000,
+    limit = 500,
     offset = 0,
   } = args;
+
+  const cappedLimit = Math.min(limit ?? 500, 500);
 
   const where: string[] = [];
   const values: any[] = [];
@@ -84,7 +86,7 @@ export const lifts: ResolverFn<Lift[], {}, Context, QueryLiftsArgs> = async (
     LIMIT $${idx++}
     OFFSET $${idx}
   `;
-  values.push(limit, offset);
+  values.push(cappedLimit, offset);
 
   const { rows } = await pool.query(query, values);
 

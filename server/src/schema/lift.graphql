@@ -191,3 +191,51 @@ type SbdDataPoint {
   event: Event
   equipment: Equipment
 }
+
+"""
+Pre-aggregated totals by bodyweight bucket for scatter/histogram charts
+"""
+type BodyweightAggregate {
+  bodyweightBucket: Float!
+  avgTotal: Float
+  medianTotal: Float
+  count: Int!
+  sex: Sex
+  equipment: Equipment
+}
+
+"""
+Top lifter entry for leaderboard/bar charts
+"""
+type LeaderboardEntry {
+  name: String!
+  total: Float!
+  dots: Float
+  wilks: Float
+  bodyweightKg: Float
+  sex: Sex
+  equipment: Equipment
+  date: String
+  meetName: String
+}
+
+"""
+Yearly aggregate for progression line charts
+"""
+type YearlyAggregate {
+  year: Int!
+  avgTotal: Float
+  maxTotal: Float
+  count: Int!
+  federation: String
+  equipment: Equipment
+  sex: Sex
+}
+
+"""
+Federation participation count for bar charts
+"""
+type FederationCount {
+  federation: String!
+  count: Int!
+}
