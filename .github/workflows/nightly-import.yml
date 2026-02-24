@@ -1,0 +1,26 @@
+name: Nightly Import
+
+on:
+  schedule:
+    - cron: '0 6 * * *'  # 6am UTC daily
+  workflow_dispatch:
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        working-directory: ./server
+        run: npm ci
+      - name: Build
+        working-directory: ./server
+        run: npm run build
+      - name: Run import
+        working-directory: ./server
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_DIRECT }}
+        run: npm run import
