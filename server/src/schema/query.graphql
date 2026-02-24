@@ -56,4 +56,19 @@ type Query {
     dateMax: String
     limit: Int = 30
   ): [FederationCount!]!
+
+  strengthByCountry(
+    sex: Sex
+    equipment: Equipment
+    event: Event
+    minCount: Int = 20
+  ): [CountryStrength!]!
+
+  strengthByRegion(
+    country: String!
+    sex: Sex
+    equipment: Equipment
+    event: Event
+    minCount: Int = 5
+  ): [RegionStrength!]!
 }

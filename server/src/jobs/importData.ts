@@ -353,6 +353,12 @@ async function processZipFromUrl(url: string): Promise<void> {
     await pool.query(
       "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_federation_counts",
     );
+    await pool.query(
+      "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_strength_by_country",
+    );
+    await pool.query(
+      "REFRESH MATERIALIZED VIEW CONCURRENTLY mv_strength_by_region",
+    );
     console.log("✓ Materialized views refreshed");
   } catch (error: any) {
     console.error(`Import failed:`, error.message);

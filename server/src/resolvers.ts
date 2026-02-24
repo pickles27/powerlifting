@@ -5,6 +5,8 @@ import { totalByBodyweight } from "./resolvers/totalByBodyweight";
 import { topLifters } from "./resolvers/topLifters";
 import { totalProgressionByYear } from "./resolvers/totalProgressionByYear";
 import { liftCountByFederation } from "./resolvers/liftCountByFederation";
+import { strengthByCountry } from "./resolvers/strengthByCountry";
+import { strengthByRegion } from "./resolvers/strengthByRegion";
 
 export const resolvers: Resolvers = {
   Query: {
@@ -14,6 +16,8 @@ export const resolvers: Resolvers = {
     topLifters,
     totalProgressionByYear,
     liftCountByFederation,
+    strengthByCountry,
+    strengthByRegion,
   },
   Mutation: {},
 };

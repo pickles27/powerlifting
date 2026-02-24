@@ -239,3 +239,25 @@ type FederationCount {
   federation: String!
   count: Int!
 }
+
+"""
+Average strength metrics aggregated by lifter's home country
+"""
+type CountryStrength {
+  country: String!
+  avgDots: Float
+  medianDots: Float
+  avgTotal: Float
+  count: Int!
+}
+
+"""
+Average strength metrics aggregated by lifter's home state/province within a country
+"""
+type RegionStrength {
+  region: String!
+  avgDots: Float
+  medianDots: Float
+  avgTotal: Float
+  count: Int!
+}

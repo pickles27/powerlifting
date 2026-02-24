@@ -168,6 +168,58 @@ async function setupDatabase() {
       ON mv_federation_counts (federation, sex, equipment)
     `);
 
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_strength_by_country AS
+      SELECT
+        country,
+        sex,
+        equipment,
+        event,
+        AVG(dots) AS avg_dots,
+        PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY dots) AS median_dots,
+        AVG(total_kg) AS avg_total,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE dots IS NOT NULL
+        AND country IS NOT NULL
+        AND sex IS NOT NULL
+        AND equipment IS NOT NULL
+        AND event IS NOT NULL
+      GROUP BY country, sex, equipment, event
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_country_unique
+      ON mv_strength_by_country (country, sex, equipment, event)
+    `);
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_strength_by_region AS
+      SELECT
+        country,
+        state,
+        sex,
+        equipment,
+        event,
+        AVG(dots) AS avg_dots,
+        PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY dots) AS median_dots,
+        AVG(total_kg) AS avg_total,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE dots IS NOT NULL
+        AND country IS NOT NULL
+        AND state IS NOT NULL
+        AND sex IS NOT NULL
+        AND equipment IS NOT NULL
+        AND event IS NOT NULL
+      GROUP BY country, state, sex, equipment, event
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_region_unique
+      ON mv_strength_by_region (country, state, sex, equipment, event)
+    `);
+
     console.log("✓ Created materialized views");
     console.log("✅ Database setup complete!");
   } catch (error) {
