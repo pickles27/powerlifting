@@ -10,8 +10,6 @@ import { SBDByBodyweightChartSection } from "./components/charts/sbdByBodyweight
 import { useColorScheme } from "@mui/material/styles";
 import { DarkModeToggle } from "./components/DarkModeToggle";
 import Link from "@mui/material/Link";
-import { red } from "@mui/material/colors";
-
 function App() {
   const { mode } = useColorScheme();
 
@@ -72,7 +70,7 @@ function App() {
       </Typography>
       <Typography
         variant="subtitle2"
-        sx={{ textAlign: "center", color: red[500] }}
+        sx={{ textAlign: "center", color: "error.main" }}
       >
         This project is a work in progress, please check back later!
       </Typography>

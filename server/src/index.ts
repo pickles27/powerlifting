@@ -23,9 +23,8 @@ const serverReady = apolloServer.start().then(() => {
 
   const allowedOrigins = [
     "http://localhost:5173",
-    /\.vercel\.app$/,
     ...clientUrls,
-  ].filter((origin): origin is string | RegExp => Boolean(origin));
+  ].filter((origin): origin is string => Boolean(origin));
 
   app.get("/health", (_req, res) => {
     res.status(200).json({ status: "ok" });
@@ -44,21 +43,14 @@ const serverReady = apolloServer.start().then(() => {
   );
 });
 
-if (!process.env.VERCEL) {
-  serverReady
-    .then(() => {
-      const PORT = process.env.PORT || 8080;
-      httpServer.listen(PORT, () => {
-        console.log(`🚀 Server running on port ${PORT}`);
-      });
-    })
-    .catch((err) => {
-      console.error(err);
-      process.exit(1);
+serverReady
+  .then(() => {
+    const PORT = process.env.PORT || 8080;
+    httpServer.listen(PORT, () => {
+      console.log(`🚀 Server running on port ${PORT}`);
     });
-}
-
-module.exports = async (req: any, res: any) => {
-  await serverReady;
-  return app(req, res);
-};
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
