@@ -16,6 +16,16 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
+/** Average dots score aggregated by age bucket */
+export type AgeStrength = {
+  __typename?: 'AgeStrength';
+  ageBucket: Scalars['Int']['output'];
+  avgDots?: Maybe<Scalars['Float']['output']>;
+  count: Scalars['Int']['output'];
+  equipment?: Maybe<Equipment>;
+  sex?: Maybe<Sex>;
+};
+
 /** Represents a person who competes in powerlifting competitions. */
 export type Athlete = {
   __typename?: 'Athlete';
@@ -49,6 +59,26 @@ export type BodyweightAggregate = {
   sex?: Maybe<Sex>;
 };
 
+/** Distribution of career length (years active) across lifters */
+export type CareerLength = {
+  __typename?: 'CareerLength';
+  lifterCount: Scalars['Int']['output'];
+  yearsActive: Scalars['Int']['output'];
+};
+
+/** Sport growth metrics by year */
+export type CompetitorGrowth = {
+  __typename?: 'CompetitorGrowth';
+  totalEntries: Scalars['Int']['output'];
+  uniqueLifters: Scalars['Int']['output'];
+  year: Scalars['Int']['output'];
+};
+
+export enum CountrySortOrder {
+  Asc = 'ASC',
+  Desc = 'DESC'
+}
+
 /** Average strength metrics aggregated by lifter's home country */
 export type CountryStrength = {
   __typename?: 'CountryStrength';
@@ -68,6 +98,16 @@ export enum Equipment {
   Unlimited = 'Unlimited',
   Wraps = 'Wraps'
 }
+
+/** Average dots score aggregated by equipment and weight class */
+export type EquipmentStrength = {
+  __typename?: 'EquipmentStrength';
+  avgDots?: Maybe<Scalars['Float']['output']>;
+  count: Scalars['Int']['output'];
+  equipment: Equipment;
+  sex?: Maybe<Sex>;
+  weightClassKg: Scalars['String']['output'];
+};
 
 /** The type of competition that the lifter entered */
 export enum Event {
@@ -179,6 +219,16 @@ export type Lift = {
   wilks?: Maybe<Scalars['Float']['output']>;
 };
 
+/** Lifter percentile ranking within a weight class and equipment category */
+export type LifterPercentile = {
+  __typename?: 'LifterPercentile';
+  equipment: Equipment;
+  percentile: Scalars['Float']['output'];
+  rank: Scalars['Int']['output'];
+  total: Scalars['Int']['output'];
+  weightClass: Scalars['String']['output'];
+};
+
 export type Meet = {
   __typename?: 'Meet';
   country: Scalars['String']['output'];
@@ -198,11 +248,18 @@ export type Mutation = {
 
 export type Query = {
   __typename?: 'Query';
+  careerLengthDistribution: Array<CareerLength>;
+  competitorGrowthByYear: Array<CompetitorGrowth>;
   liftCountByFederation: Array<FederationCount>;
+  lifterHistory: Array<Lift>;
+  lifterPercentile?: Maybe<LifterPercentile>;
   lifts: Array<Lift>;
   sbdByBodyweight: Array<SbdDataPoint>;
+  strengthByAge: Array<AgeStrength>;
   strengthByCountry: Array<CountryStrength>;
+  strengthByEquipment: Array<EquipmentStrength>;
   strengthByRegion: Array<RegionStrength>;
+  strengthByTestedStatus: Array<TestedStrength>;
   topLifters: Array<LeaderboardEntry>;
   totalByBodyweight: Array<BodyweightAggregate>;
   totalProgressionByYear: Array<YearlyAggregate>;
@@ -215,6 +272,18 @@ export type QueryLiftCountByFederationArgs = {
   equipment?: InputMaybe<Equipment>;
   limit?: InputMaybe<Scalars['Int']['input']>;
   sex?: InputMaybe<Sex>;
+};
+
+
+export type QueryLifterHistoryArgs = {
+  name: Scalars['String']['input'];
+};
+
+
+export type QueryLifterPercentileArgs = {
+  equipment: Equipment;
+  name: Scalars['String']['input'];
+  weightClass: Scalars['String']['input'];
 };
 
 
@@ -245,10 +314,25 @@ export type QuerySbdByBodyweightArgs = {
 };
 
 
+export type QueryStrengthByAgeArgs = {
+  equipment?: InputMaybe<Equipment>;
+  event?: InputMaybe<Event>;
+  sex?: InputMaybe<Sex>;
+};
+
+
 export type QueryStrengthByCountryArgs = {
   equipment?: InputMaybe<Equipment>;
   event?: InputMaybe<Event>;
+  limit?: InputMaybe<Scalars['Int']['input']>;
   minCount?: InputMaybe<Scalars['Int']['input']>;
+  order?: InputMaybe<CountrySortOrder>;
+  sex?: InputMaybe<Sex>;
+};
+
+
+export type QueryStrengthByEquipmentArgs = {
+  event?: InputMaybe<Event>;
   sex?: InputMaybe<Sex>;
 };
 
@@ -258,6 +342,13 @@ export type QueryStrengthByRegionArgs = {
   equipment?: InputMaybe<Equipment>;
   event?: InputMaybe<Event>;
   minCount?: InputMaybe<Scalars['Int']['input']>;
+  sex?: InputMaybe<Sex>;
+};
+
+
+export type QueryStrengthByTestedStatusArgs = {
+  equipment?: InputMaybe<Equipment>;
+  event?: InputMaybe<Event>;
   sex?: InputMaybe<Sex>;
 };
 
@@ -326,6 +417,15 @@ export enum Sex {
   M = 'M',
   Mx = 'Mx'
 }
+
+/** Average dots score aggregated by tested status and year */
+export type TestedStrength = {
+  __typename?: 'TestedStrength';
+  avgDots?: Maybe<Scalars['Float']['output']>;
+  count: Scalars['Int']['output'];
+  tested: Scalars['Boolean']['output'];
+  year: Scalars['Int']['output'];
+};
 
 /** Yearly aggregate for progression line charts */
 export type YearlyAggregate = {
@@ -413,11 +513,16 @@ export type DirectiveResolverFn<TResult = Record<PropertyKey, never>, TParent = 
 
 /** Mapping between all available schema types and the resolvers types */
 export type ResolversTypes = ResolversObject<{
+  AgeStrength: ResolverTypeWrapper<AgeStrength>;
   Athlete: ResolverTypeWrapper<Athlete>;
   BodyweightAggregate: ResolverTypeWrapper<BodyweightAggregate>;
   Boolean: ResolverTypeWrapper<Scalars['Boolean']['output']>;
+  CareerLength: ResolverTypeWrapper<CareerLength>;
+  CompetitorGrowth: ResolverTypeWrapper<CompetitorGrowth>;
+  CountrySortOrder: CountrySortOrder;
   CountryStrength: ResolverTypeWrapper<CountryStrength>;
   Equipment: Equipment;
+  EquipmentStrength: ResolverTypeWrapper<EquipmentStrength>;
   Event: Event;
   FederationCount: ResolverTypeWrapper<FederationCount>;
   Float: ResolverTypeWrapper<Scalars['Float']['output']>;
@@ -425,6 +530,7 @@ export type ResolversTypes = ResolversObject<{
   Int: ResolverTypeWrapper<Scalars['Int']['output']>;
   LeaderboardEntry: ResolverTypeWrapper<LeaderboardEntry>;
   Lift: ResolverTypeWrapper<Lift>;
+  LifterPercentile: ResolverTypeWrapper<LifterPercentile>;
   Meet: ResolverTypeWrapper<Meet>;
   Mutation: ResolverTypeWrapper<Record<PropertyKey, never>>;
   Query: ResolverTypeWrapper<Record<PropertyKey, never>>;
@@ -433,28 +539,43 @@ export type ResolversTypes = ResolversObject<{
   ScoreMetric: ScoreMetric;
   Sex: Sex;
   String: ResolverTypeWrapper<Scalars['String']['output']>;
+  TestedStrength: ResolverTypeWrapper<TestedStrength>;
   YearlyAggregate: ResolverTypeWrapper<YearlyAggregate>;
 }>;
 
 /** Mapping between all available schema types and the resolvers parents */
 export type ResolversParentTypes = ResolversObject<{
+  AgeStrength: AgeStrength;
   Athlete: Athlete;
   BodyweightAggregate: BodyweightAggregate;
   Boolean: Scalars['Boolean']['output'];
+  CareerLength: CareerLength;
+  CompetitorGrowth: CompetitorGrowth;
   CountryStrength: CountryStrength;
+  EquipmentStrength: EquipmentStrength;
   FederationCount: FederationCount;
   Float: Scalars['Float']['output'];
   ID: Scalars['ID']['output'];
   Int: Scalars['Int']['output'];
   LeaderboardEntry: LeaderboardEntry;
   Lift: Lift;
+  LifterPercentile: LifterPercentile;
   Meet: Meet;
   Mutation: Record<PropertyKey, never>;
   Query: Record<PropertyKey, never>;
   RegionStrength: RegionStrength;
   SbdDataPoint: SbdDataPoint;
   String: Scalars['String']['output'];
+  TestedStrength: TestedStrength;
   YearlyAggregate: YearlyAggregate;
+}>;
+
+export type AgeStrengthResolvers<ContextType = any, ParentType extends ResolversParentTypes['AgeStrength'] = ResolversParentTypes['AgeStrength']> = ResolversObject<{
+  ageBucket?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  avgDots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  equipment?: Resolver<Maybe<ResolversTypes['Equipment']>, ParentType, ContextType>;
+  sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
 }>;
 
 export type AthleteResolvers<ContextType = any, ParentType extends ResolversParentTypes['Athlete'] = ResolversParentTypes['Athlete']> = ResolversObject<{
@@ -478,12 +599,31 @@ export type BodyweightAggregateResolvers<ContextType = any, ParentType extends R
   sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
 }>;
 
+export type CareerLengthResolvers<ContextType = any, ParentType extends ResolversParentTypes['CareerLength'] = ResolversParentTypes['CareerLength']> = ResolversObject<{
+  lifterCount?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  yearsActive?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
+export type CompetitorGrowthResolvers<ContextType = any, ParentType extends ResolversParentTypes['CompetitorGrowth'] = ResolversParentTypes['CompetitorGrowth']> = ResolversObject<{
+  totalEntries?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  uniqueLifters?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type CountryStrengthResolvers<ContextType = any, ParentType extends ResolversParentTypes['CountryStrength'] = ResolversParentTypes['CountryStrength']> = ResolversObject<{
   avgDots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   avgTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
   country?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   medianDots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+}>;
+
+export type EquipmentStrengthResolvers<ContextType = any, ParentType extends ResolversParentTypes['EquipmentStrength'] = ResolversParentTypes['EquipmentStrength']> = ResolversObject<{
+  avgDots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  equipment?: Resolver<ResolversTypes['Equipment'], ParentType, ContextType>;
+  sex?: Resolver<Maybe<ResolversTypes['Sex']>, ParentType, ContextType>;
+  weightClassKg?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
 }>;
 
 export type FederationCountResolvers<ContextType = any, ParentType extends ResolversParentTypes['FederationCount'] = ResolversParentTypes['FederationCount']> = ResolversObject<{
@@ -549,6 +689,14 @@ export type LiftResolvers<ContextType = any, ParentType extends ResolversParentT
   wilks?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type LifterPercentileResolvers<ContextType = any, ParentType extends ResolversParentTypes['LifterPercentile'] = ResolversParentTypes['LifterPercentile']> = ResolversObject<{
+  equipment?: Resolver<ResolversTypes['Equipment'], ParentType, ContextType>;
+  percentile?: Resolver<ResolversTypes['Float'], ParentType, ContextType>;
+  rank?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  total?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  weightClass?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
+}>;
+
 export type MeetResolvers<ContextType = any, ParentType extends ResolversParentTypes['Meet'] = ResolversParentTypes['Meet']> = ResolversObject<{
   country?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
   date?: Resolver<ResolversTypes['String'], ParentType, ContextType>;
@@ -565,11 +713,18 @@ export type MutationResolvers<ContextType = any, ParentType extends ResolversPar
 }>;
 
 export type QueryResolvers<ContextType = any, ParentType extends ResolversParentTypes['Query'] = ResolversParentTypes['Query']> = ResolversObject<{
+  careerLengthDistribution?: Resolver<Array<ResolversTypes['CareerLength']>, ParentType, ContextType>;
+  competitorGrowthByYear?: Resolver<Array<ResolversTypes['CompetitorGrowth']>, ParentType, ContextType>;
   liftCountByFederation?: Resolver<Array<ResolversTypes['FederationCount']>, ParentType, ContextType, RequireFields<QueryLiftCountByFederationArgs, 'limit'>>;
+  lifterHistory?: Resolver<Array<ResolversTypes['Lift']>, ParentType, ContextType, RequireFields<QueryLifterHistoryArgs, 'name'>>;
+  lifterPercentile?: Resolver<Maybe<ResolversTypes['LifterPercentile']>, ParentType, ContextType, RequireFields<QueryLifterPercentileArgs, 'equipment' | 'name' | 'weightClass'>>;
   lifts?: Resolver<Array<ResolversTypes['Lift']>, ParentType, ContextType, RequireFields<QueryLiftsArgs, 'limit' | 'offset'>>;
   sbdByBodyweight?: Resolver<Array<ResolversTypes['SbdDataPoint']>, ParentType, ContextType, RequireFields<QuerySbdByBodyweightArgs, 'limit' | 'offset'>>;
-  strengthByCountry?: Resolver<Array<ResolversTypes['CountryStrength']>, ParentType, ContextType, RequireFields<QueryStrengthByCountryArgs, 'minCount'>>;
+  strengthByAge?: Resolver<Array<ResolversTypes['AgeStrength']>, ParentType, ContextType, Partial<QueryStrengthByAgeArgs>>;
+  strengthByCountry?: Resolver<Array<ResolversTypes['CountryStrength']>, ParentType, ContextType, RequireFields<QueryStrengthByCountryArgs, 'limit' | 'minCount' | 'order'>>;
+  strengthByEquipment?: Resolver<Array<ResolversTypes['EquipmentStrength']>, ParentType, ContextType, Partial<QueryStrengthByEquipmentArgs>>;
   strengthByRegion?: Resolver<Array<ResolversTypes['RegionStrength']>, ParentType, ContextType, RequireFields<QueryStrengthByRegionArgs, 'country' | 'minCount'>>;
+  strengthByTestedStatus?: Resolver<Array<ResolversTypes['TestedStrength']>, ParentType, ContextType, Partial<QueryStrengthByTestedStatusArgs>>;
   topLifters?: Resolver<Array<ResolversTypes['LeaderboardEntry']>, ParentType, ContextType, RequireFields<QueryTopLiftersArgs, 'limit' | 'scoreBy'>>;
   totalByBodyweight?: Resolver<Array<ResolversTypes['BodyweightAggregate']>, ParentType, ContextType, RequireFields<QueryTotalByBodyweightArgs, 'bucketSize'>>;
   totalProgressionByYear?: Resolver<Array<ResolversTypes['YearlyAggregate']>, ParentType, ContextType, Partial<QueryTotalProgressionByYearArgs>>;
@@ -595,6 +750,13 @@ export type SbdDataPointResolvers<ContextType = any, ParentType extends Resolver
   totalKg?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
 }>;
 
+export type TestedStrengthResolvers<ContextType = any, ParentType extends ResolversParentTypes['TestedStrength'] = ResolversParentTypes['TestedStrength']> = ResolversObject<{
+  avgDots?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
+  count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+  tested?: Resolver<ResolversTypes['Boolean'], ParentType, ContextType>;
+  year?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
+}>;
+
 export type YearlyAggregateResolvers<ContextType = any, ParentType extends ResolversParentTypes['YearlyAggregate'] = ResolversParentTypes['YearlyAggregate']> = ResolversObject<{
   avgTotal?: Resolver<Maybe<ResolversTypes['Float']>, ParentType, ContextType>;
   count?: Resolver<ResolversTypes['Int'], ParentType, ContextType>;
@@ -606,17 +768,23 @@ export type YearlyAggregateResolvers<ContextType = any, ParentType extends Resol
 }>;
 
 export type Resolvers<ContextType = any> = ResolversObject<{
+  AgeStrength?: AgeStrengthResolvers<ContextType>;
   Athlete?: AthleteResolvers<ContextType>;
   BodyweightAggregate?: BodyweightAggregateResolvers<ContextType>;
+  CareerLength?: CareerLengthResolvers<ContextType>;
+  CompetitorGrowth?: CompetitorGrowthResolvers<ContextType>;
   CountryStrength?: CountryStrengthResolvers<ContextType>;
+  EquipmentStrength?: EquipmentStrengthResolvers<ContextType>;
   FederationCount?: FederationCountResolvers<ContextType>;
   LeaderboardEntry?: LeaderboardEntryResolvers<ContextType>;
   Lift?: LiftResolvers<ContextType>;
+  LifterPercentile?: LifterPercentileResolvers<ContextType>;
   Meet?: MeetResolvers<ContextType>;
   Mutation?: MutationResolvers<ContextType>;
   Query?: QueryResolvers<ContextType>;
   RegionStrength?: RegionStrengthResolvers<ContextType>;
   SbdDataPoint?: SbdDataPointResolvers<ContextType>;
+  TestedStrength?: TestedStrengthResolvers<ContextType>;
   YearlyAggregate?: YearlyAggregateResolvers<ContextType>;
 }>;
 

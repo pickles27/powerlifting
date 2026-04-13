@@ -181,6 +181,7 @@ async function setupDatabase() {
         COUNT(*) AS count
       FROM lifts
       WHERE dots IS NOT NULL
+        AND dots >= 20
         AND country IS NOT NULL
         AND sex IS NOT NULL
         AND equipment IS NOT NULL
@@ -207,6 +208,7 @@ async function setupDatabase() {
         COUNT(*) AS count
       FROM lifts
       WHERE dots IS NOT NULL
+        AND dots >= 20
         AND country IS NOT NULL
         AND state IS NOT NULL
         AND sex IS NOT NULL
@@ -219,6 +221,82 @@ async function setupDatabase() {
       CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_region_unique
       ON mv_strength_by_region (country, state, sex, equipment, event)
     `);
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_strength_by_age AS
+      SELECT
+        FLOOR(age)::INT AS age_bucket,
+        sex, equipment, event,
+        AVG(dots) AS avg_dots,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE age IS NOT NULL AND age BETWEEN 13 AND 80
+        AND dots IS NOT NULL AND dots >= 20 AND total_kg IS NOT NULL
+      GROUP BY age_bucket, sex, equipment, event
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_age_unique
+      ON mv_strength_by_age (sex, equipment, event, age_bucket)
+    `);
+
+    console.log('Created mv_strength_by_age');
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_strength_by_equipment AS
+      SELECT
+        equipment, weight_class_kg, sex, event,
+        AVG(dots) AS avg_dots,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE equipment IS NOT NULL AND dots IS NOT NULL AND dots >= 20
+        AND weight_class_kg IS NOT NULL AND total_kg IS NOT NULL
+      GROUP BY equipment, weight_class_kg, sex, event
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_equipment_unique
+      ON mv_strength_by_equipment (sex, event, equipment, weight_class_kg)
+    `);
+
+    console.log('Created mv_strength_by_equipment');
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_strength_by_tested AS
+      SELECT
+        EXTRACT(YEAR FROM date)::INT AS year,
+        tested, sex, equipment, event,
+        AVG(dots) AS avg_dots,
+        COUNT(*) AS count
+      FROM lifts
+      WHERE dots IS NOT NULL AND dots >= 20 AND total_kg IS NOT NULL AND date IS NOT NULL
+      GROUP BY year, tested, sex, equipment, event
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_strength_by_tested_unique
+      ON mv_strength_by_tested (sex, equipment, event, tested, year)
+    `);
+
+    console.log('Created mv_strength_by_tested');
+
+    await pool.query(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS mv_competitor_growth AS
+      SELECT
+        EXTRACT(YEAR FROM date)::INT AS year,
+        COUNT(*) AS total_entries,
+        COUNT(DISTINCT name) AS unique_lifters
+      FROM lifts
+      WHERE date IS NOT NULL
+      GROUP BY year
+    `);
+
+    await pool.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS mv_competitor_growth_unique
+      ON mv_competitor_growth (year)
+    `);
+
+    console.log('Created mv_competitor_growth');
 
     console.log("✓ Created materialized views");
     console.log("✅ Database setup complete!");

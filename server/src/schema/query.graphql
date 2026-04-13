@@ -62,6 +62,8 @@ type Query {
     equipment: Equipment
     event: Event
     minCount: Int = 20
+    limit: Int = 15
+    order: CountrySortOrder = DESC
   ): [CountryStrength!]!
 
   strengthByRegion(
@@ -71,4 +73,18 @@ type Query {
     event: Event
     minCount: Int = 5
   ): [RegionStrength!]!
+
+  strengthByAge(sex: Sex, equipment: Equipment, event: Event): [AgeStrength!]!
+
+  strengthByEquipment(sex: Sex, event: Event): [EquipmentStrength!]!
+
+  strengthByTestedStatus(sex: Sex, equipment: Equipment, event: Event): [TestedStrength!]!
+
+  competitorGrowthByYear: [CompetitorGrowth!]!
+
+  careerLengthDistribution: [CareerLength!]!
+
+  lifterHistory(name: String!): [Lift!]!
+
+  lifterPercentile(name: String!, weightClass: String!, equipment: Equipment!): LifterPercentile
 }

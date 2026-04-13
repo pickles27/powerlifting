@@ -1,4 +1,4 @@
-import { CountryStrength } from "../__generated__/resolvers-types";
+import { CountryStrength, CountrySortOrder } from "../__generated__/resolvers-types";
 import { Context } from "../context";
 import { toDbEnum } from "../transformers/enumConverters";
 
@@ -7,6 +7,8 @@ interface StrengthByCountryArgs {
   equipment?: string | null;
   event?: string | null;
   minCount?: number | null;
+  limit?: number | null;
+  order?: CountrySortOrder | null;
 }
 
 export const strengthByCountry = async (
@@ -14,8 +16,9 @@ export const strengthByCountry = async (
   args: StrengthByCountryArgs,
   { pool }: Context,
 ) => {
-  const { sex, equipment, event, minCount = 20 } = args;
+  const { sex, equipment, event, minCount = 20, limit = 15, order = CountrySortOrder.Desc } = args;
 
+  const orderBy = order === CountrySortOrder.Asc ? "ASC" : "DESC";
   const { rows } = await pool.query(
     `
     SELECT
@@ -30,13 +33,15 @@ export const strengthByCountry = async (
       AND ($3::text IS NULL OR event = $3)
     GROUP BY country
     HAVING SUM(count) >= $4
-    ORDER BY avg_dots DESC NULLS LAST
+    ORDER BY avg_dots ${orderBy} NULLS LAST
+    LIMIT $5
     `,
     [
       sex ?? null,
       equipment ? toDbEnum(equipment) : null,
       event ?? null,
       minCount ?? 20,
+      limit ?? 15,
     ],
   );
 

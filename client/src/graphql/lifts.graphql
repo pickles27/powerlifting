@@ -42,6 +42,140 @@ query Lifts(
   }
 }
 
+query TotalByBodyweight(
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+) {
+  totalByBodyweight(sex: $sex, equipment: $equipment, event: $event) {
+    bodyweightBucket
+    avgTotal
+    medianTotal
+    count
+  }
+}
+
+query TotalProgressionByYear(
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+  $federation: String
+) {
+  totalProgressionByYear(
+    sex: $sex
+    equipment: $equipment
+    event: $event
+    federation: $federation
+  ) {
+    year
+    avgTotal
+    maxTotal
+    count
+    federation
+    equipment
+    sex
+  }
+}
+
+query LiftCountByFederation($sex: Sex, $equipment: Equipment, $limit: Int) {
+  liftCountByFederation(sex: $sex, equipment: $equipment, limit: $limit) {
+    federation
+    count
+  }
+}
+
+query StrengthByCountryStrong(
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+) {
+  strengthByCountry(
+    sex: $sex
+    equipment: $equipment
+    event: $event
+    minCount: 20
+    limit: 15
+    order: DESC
+  ) {
+    country
+    avgDots
+    medianDots
+    avgTotal
+    count
+  }
+}
+
+query StrengthByCountryWeak(
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+) {
+  strengthByCountry(
+    sex: $sex
+    equipment: $equipment
+    event: $event
+    minCount: 20
+    limit: 15
+    order: ASC
+  ) {
+    country
+    avgDots
+    medianDots
+    avgTotal
+    count
+  }
+}
+
+query StrengthByRegion(
+  $country: String!
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+  $minCount: Int
+) {
+  strengthByRegion(
+    country: $country
+    sex: $sex
+    equipment: $equipment
+    event: $event
+    minCount: $minCount
+  ) {
+    region
+    avgDots
+    medianDots
+    avgTotal
+    count
+  }
+}
+
+query TopLifters(
+  $sex: Sex
+  $equipment: Equipment
+  $event: Event
+  $weightClassKg: String
+  $scoreBy: ScoreMetric
+  $limit: Int
+) {
+  topLifters(
+    sex: $sex
+    equipment: $equipment
+    event: $event
+    weightClassKg: $weightClassKg
+    scoreBy: $scoreBy
+    limit: $limit
+  ) {
+    name
+    total
+    dots
+    wilks
+    bodyweightKg
+    sex
+    equipment
+    date
+    meetName
+  }
+}
+
 query SbdByBodyweight(
   $bodyweightMin: Float
   $bodyweightMax: Float

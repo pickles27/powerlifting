@@ -261,3 +261,68 @@ type RegionStrength {
   avgTotal: Float
   count: Int!
 }
+
+"""
+Average dots score aggregated by age bucket
+"""
+type AgeStrength {
+  ageBucket: Int!
+  avgDots: Float
+  count: Int!
+  sex: Sex
+  equipment: Equipment
+}
+
+"""
+Average dots score aggregated by equipment and weight class
+"""
+type EquipmentStrength {
+  equipment: Equipment!
+  weightClassKg: String!
+  avgDots: Float
+  count: Int!
+  sex: Sex
+}
+
+"""
+Average dots score aggregated by tested status and year
+"""
+type TestedStrength {
+  year: Int!
+  tested: Boolean!
+  avgDots: Float
+  count: Int!
+}
+
+"""
+Sport growth metrics by year
+"""
+type CompetitorGrowth {
+  year: Int!
+  totalEntries: Int!
+  uniqueLifters: Int!
+}
+
+"""
+Distribution of career length (years active) across lifters
+"""
+type CareerLength {
+  yearsActive: Int!
+  lifterCount: Int!
+}
+
+"""
+Lifter percentile ranking within a weight class and equipment category
+"""
+type LifterPercentile {
+  rank: Int!
+  total: Int!
+  percentile: Float!
+  weightClass: String!
+  equipment: Equipment!
+}
+
+enum CountrySortOrder {
+  ASC
+  DESC
+}

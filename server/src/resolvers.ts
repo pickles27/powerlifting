@@ -7,6 +7,13 @@ import { totalProgressionByYear } from "./resolvers/totalProgressionByYear";
 import { liftCountByFederation } from "./resolvers/liftCountByFederation";
 import { strengthByCountry } from "./resolvers/strengthByCountry";
 import { strengthByRegion } from "./resolvers/strengthByRegion";
+import { strengthByAge } from "./resolvers/strengthByAge";
+import { strengthByEquipment } from "./resolvers/strengthByEquipment";
+import { strengthByTestedStatus } from "./resolvers/strengthByTestedStatus";
+import { competitorGrowthByYear } from "./resolvers/competitorGrowthByYear";
+import { careerLengthDistribution } from "./resolvers/careerLengthDistribution";
+import { lifterHistory } from "./resolvers/lifterHistory";
+import { lifterPercentile } from "./resolvers/lifterPercentile";
 
 export const resolvers: Resolvers = {
   Query: {
@@ -18,6 +25,13 @@ export const resolvers: Resolvers = {
     liftCountByFederation,
     strengthByCountry,
     strengthByRegion,
+    strengthByAge,
+    strengthByEquipment,
+    strengthByTestedStatus,
+    competitorGrowthByYear,
+    careerLengthDistribution,
+    lifterHistory,
+    lifterPercentile,
   },
   Mutation: {},
 };
